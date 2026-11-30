@@ -2,7 +2,7 @@
 
 A programming trivia game written in **C++20** with [raylib](https://www.raylib.com). Answer questions about programming; a run lasts as long as you keep answering correctly - one wrong answer ends the game. This is a learning project, so the code is heavily commented.
 
-**Current version: 3.0.0** · [Changelog](CHANGELOG.md)
+**Current version: 3.1.0** · [Changelog](CHANGELOG.md)
 
 ## Features
 
@@ -17,7 +17,15 @@ A programming trivia game written in **C++20** with [raylib](https://www.raylib.
 - Coins for every 5 correct answers; the shop sells button designs and music tracks
 - All music and sound effects are synthesized in code, no audio files needed
 
-## Requirements
+## Download and play (Windows)
+
+Open the [Releases](../../releases) page and download **`TriviaGame.exe`** - a single file with everything inside (font, questions, music). Put it in any folder and double-click it. Your progress is saved to `save.txt` next to the exe.
+
+If Windows SmartScreen warns about an unknown publisher, click *More info -> Run anyway* (the exe is not code-signed).
+
+## Build from source
+
+### Requirements
 
 A g++ compiler with C++20 support and the **raylib** library.
 
@@ -39,7 +47,7 @@ sudo apt install g++ pkg-config libraylib-dev espeak-ng
 brew install raylib pkg-config
 ```
 
-## Build and run
+### Build and run
 
 ```
 cd src
@@ -47,11 +55,9 @@ g++ -std=c++20 main.cpp speech.cpp -o trivia $(pkg-config --cflags --libs raylib
 ./trivia
 ```
 
-On Windows, run it from the same MSYS2 shell. To make `trivia.exe` start with a double click, copy the DLLs it needs next to it:
+On Windows you can also double-click `build_windows.bat`: it builds the game and puts `TriviaGame.exe` plus the DLLs it needs into the `dist` folder.
 
-```
-ldd trivia.exe | grep /ucrt64/ | awk '{print $3}' | xargs -I{} cp {} .
-```
+The single-file `TriviaGame.exe` on the Releases page is built automatically by GitHub Actions (`.github/workflows/build-windows.yml`) with a static raylib, so it needs no DLLs.
 
 ## Text-to-speech
 
@@ -96,6 +102,8 @@ where difficulty is `1` (easy), `2` (medium) or `3` (hard). The three files cont
 | `src/font_data.hpp` | embedded Inter font (subset) |
 | `src/audio.hpp` | sound and music synthesis |
 | `src/save.hpp` | progress saving to `save.txt` |
+| `build_windows.bat` | one-click build on Windows (MSYS2) |
+| `.github/workflows/build-windows.yml` | builds the single-file Windows exe for each release |
 | `fonts/OFL-NOTICE.txt` | license information for the Inter font |
 
 `speech.cpp` is a separate file on purpose: on Windows it includes `windows.h`, whose names clash with raylib, so the two must never be included in the same `.cpp` file.

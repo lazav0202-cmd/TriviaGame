@@ -25,7 +25,7 @@
 constexpr const char* AUTHOR_NAME = "Your Name";
 
 // Game version. Changes with every big update (see CHANGELOG.md).
-constexpr const char* GAME_VERSION = "3.0.0";
+constexpr const char* GAME_VERSION = "3.1.0";
 
 constexpr const char* WINDOW_TITLE = "Programming Trivia";
 

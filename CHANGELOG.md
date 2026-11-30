@@ -2,6 +2,12 @@
 
 This project follows [semantic versioning](https://semver.org). A major update of the game increases the first number.
 
+## [3.1.0]
+
+### Added
+- A single-file Windows build: `TriviaGame.exe` (static, no DLLs) is built by GitHub Actions and attached to each release
+- `build_windows.bat` for a one-click local build on Windows
+
 ## [3.0.0]
 
 ### Added
@@ -47,6 +53,7 @@ This project follows [semantic versioning](https://semver.org). A major update o
 - Music and sound effects synthesized in code; effects for right and wrong answers
 - Progress saved to `save.txt`
 
+[3.1.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v3.1.0
 [3.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v3.0.0
 [2.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v2.0.0
 [1.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v1.0.0
