@@ -2,6 +2,22 @@
 
 This project follows [semantic versioning](https://semver.org). A major update of the game increases the first number.
 
+## [3.0.0]
+
+### Added
+- 230 built-in questions with three difficulty tiers, in Russian, Ukrainian and English
+- Language selection (Russian / Ukrainian / English) in the settings and in the main menu; the whole interface and all questions are translated
+- Questions and answers are read aloud with the system text-to-speech voice; a speaker button and the `R` key repeat the question; the music is turned down while speaking; the feature can be disabled
+- Embedded Inter font (Latin and Cyrillic, including Ukrainian letters) - no external font file needed
+
+### Changed
+- Question difficulty now follows the streak, and no question repeats within one game; if you answer every question, you win
+- All comments, documentation and identifiers in the source code are now in English
+- The build no longer needs libcurl: `g++ -std=c++20 main.cpp speech.cpp -o trivia $(pkg-config --cflags --libs raylib)`
+
+### Removed
+- AI-generated questions, the API key screen, the loading and error screens, libcurl and the JSON parser
+
 ## [2.0.0]
 
 ### Added
@@ -31,5 +47,6 @@ This project follows [semantic versioning](https://semver.org). A major update o
 - Music and sound effects synthesized in code; effects for right and wrong answers
 - Progress saved to `save.txt`
 
+[3.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v3.0.0
 [2.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v2.0.0
 [1.0.0]: https://github.com/lazav0202-cmd/TriviaGame/releases/tag/v1.0.0

@@ -1,86 +1,103 @@
-// questions.hpp - база вопросов викторины и функции для их выбора.
+// questions.hpp - the question database: parsing the built-in packs and choosing questions.
 //
-// .hpp - это "заголовочный" файл: в нём лежит код, который мы подключаем
-// в других файлах строкой #include "questions.hpp".
+// The questions themselves live in questions_ru.hpp, questions_uk.hpp and questions_en.hpp
+// as plain text (one question per line, see those files for the format). This header turns
+// that text into Question objects and decides which question comes next.
+//
+// A .hpp file is a "header": code that other files include with #include "questions.hpp".
 
-#pragma once  // защита: файл не будет подключён дважды
+#pragma once  // protection: the file is never included twice
 
 #include <algorithm>  // std::shuffle
-#include <array>      // std::array - массив фиксированного размера
+#include <array>      // std::array - a fixed-size array
 #include <cstddef>    // std::size_t
-#include <random>     // генератор случайных чисел
+#include <random>     // random number generator
 #include <string>     // std::string
-#include <vector>     // std::vector - динамический массив
+#include <vector>     // std::vector - a dynamic array
 
-// Один вопрос: текст, четыре варианта ответа и номер правильного (0..3).
+#include "questions_en.hpp"
+#include "questions_ru.hpp"
+#include "questions_uk.hpp"
+#include "strings.hpp"
+
+constexpr int DIFFICULTY_COUNT = 3;  // 1 = easy, 2 = medium, 3 = hard
+
+// One question: text, four answers, the index of the correct answer (0..3) and difficulty.
 struct Question {
     std::string text;
     std::array<std::string, 4> answers;
-    int correct;
+    int correct = 0;
+    int difficulty = 1;  // 1..3
 };
 
-// База вопросов. Чтобы добавить свой, скопируй любую строку-блок и поменяй
-// текст и номер правильного ответа (счёт с нуля: первый ответ = 0).
-// Слово inline нужно, чтобы функцию можно было держать в .hpp-файле.
-inline std::vector<Question> GetQuestionBank() {
-    return {
-        {"Что выведет C++ для выражения 7 / 2, если оба числа целые?",
-         {"3", "3.5", "4", "2"}, 0},
-        {"Какой символ ставится в конце большинства команд в C++?",
-         {"Точка", "Двоеточие", "Точка с запятой", "Запятая"}, 2},
-        {"Что означает ключевое слово const?",
-         {"Переменная хранится в файле", "Значение нельзя менять после создания",
-          "Переменная видна везде", "Переменная хранит только числа"}, 1},
-        {"Что делает компилятор?",
-         {"Запускает программу по шагам", "Превращает исходный код в исполняемый файл",
-          "Ищет ошибки в интернете", "Рисует графику"}, 1},
-        {"Как называется функция, с которой начинается программа на C++?",
-         {"start", "begin", "main", "run"}, 2},
-        {"Что такое Git?",
-         {"Язык программирования", "Система контроля версий",
-          "Текстовый редактор", "База данных"}, 1},
-        {"Какая структура данных работает по принципу «последним пришёл — первым вышел»?",
-         {"Очередь", "Стек", "Массив", "Хеш-таблица"}, 1},
-        {"Что такое HTML?",
-         {"Язык разметки веб-страниц", "Язык запросов к базам данных",
-          "Операционная система", "Протокол передачи файлов"}, 0},
-        {"Сколько бит в одном байте?",
-         {"4", "8", "16", "10"}, 1},
-        {"Что делает цикл while?",
-         {"Выполняет блок ровно один раз", "Повторяет блок, пока условие истинно",
-          "Объявляет функцию", "Подключает библиотеку"}, 1},
-        {"Какой индекс у первого элемента массива в C++?",
-         {"1", "0", "-1", "Любой, какой захочешь"}, 1},
-        {"Что делает выражение ++i?",
-         {"Уменьшает i на 1", "Увеличивает i на 1", "Умножает i на 2", "Обнуляет i"}, 1},
-        {"Какая сложность у бинарного поиска в отсортированном массиве?",
-         {"O(n)", "O(log n)", "O(n²)", "O(1)"}, 1},
-        {"Что такое переменная?",
-         {"Именованная ячейка памяти для данных", "Вид цикла",
-          "Название файла", "Команда компилятора"}, 0},
-        {"Что такое баг?",
-         {"Ошибка в программе", "Быстрая функция", "Вид компилятора", "Название языка"}, 0},
-        {"Какая команда Git сохраняет изменения в историю репозитория?",
-         {"git commit", "git clone", "git status", "git init"}, 0},
-        {"Какие значения может хранить тип bool?",
-         {"Любые дробные числа", "Только true или false", "Строки", "Адреса в памяти"}, 1},
-        {"Что такое IDE?",
-         {"Интегрированная среда разработки", "Язык разметки",
-          "Тип процессора", "Сетевой протокол"}, 0},
-        {"Что считает оператор % в C++?",
-         {"Остаток от деления", "Процент от числа", "Результат деления", "Степень числа"}, 0},
-        {"Что такое функция?",
-         {"Именованный блок кода, который можно вызывать", "Вид переменной",
-          "Сообщение об ошибке", "Файл с картинкой"}, 0},
-        {"Какая структура данных хранит пары «ключ — значение»?",
-         {"Стек", "Словарь (map)", "Очередь", "Массив чисел"}, 1},
-        {"Что означает аббревиатура CPU?",
-         {"Центральный процессор", "Видеокарта", "Оперативная память", "Жёсткий диск"}, 0},
-    };
+// Splits `line` at every '|' character.
+inline std::vector<std::string> SplitFields(const std::string& line) {
+    std::vector<std::string> fields;
+    std::string current;
+    for (char c : line) {
+        if (c == '|') {
+            fields.push_back(current);
+            current.clear();
+        } else {
+            current.push_back(c);
+        }
+    }
+    fields.push_back(current);
+    return fields;
 }
 
-// Перемешивает варианты ответа у вопроса и пересчитывает номер правильного.
-// Question& - "ссылка": функция меняет сам вопрос, а не его копию.
+// Removes spaces, tabs and '\r' from both ends of a string.
+inline std::string Trim(const std::string& s) {
+    const char* blanks = " \t\r\n";
+    const std::size_t begin = s.find_first_not_of(blanks);
+    if (begin == std::string::npos) return "";
+    const std::size_t end = s.find_last_not_of(blanks);
+    return s.substr(begin, end - begin + 1);
+}
+
+// Parses a question pack: one question per line,
+//   difficulty|question|correct answer|wrong 1|wrong 2|wrong 3
+// Broken lines (wrong field count, empty text, difficulty outside 1..3) are skipped.
+// In the returned questions the correct answer is at index 0 (shuffled later).
+inline std::vector<Question> ParsePack(const std::string& pack) {
+    std::vector<Question> questions;
+    std::size_t start = 0;
+    while (start <= pack.size()) {
+        std::size_t end = pack.find('\n', start);
+        if (end == std::string::npos) end = pack.size();
+        const std::string line = Trim(pack.substr(start, end - start));
+        start = end + 1;
+        if (line.empty()) continue;
+
+        const std::vector<std::string> f = SplitFields(line);
+        if (f.size() != 6) continue;
+        const std::string difficultyText = Trim(f[0]);
+        if (difficultyText.size() != 1 || difficultyText[0] < '1' || difficultyText[0] > '3') continue;
+
+        Question q;
+        q.difficulty = difficultyText[0] - '0';
+        q.text = Trim(f[1]);
+        for (std::size_t i = 0; i < 4; ++i) q.answers[i] = Trim(f[2 + i]);
+        q.correct = 0;
+        const bool complete = !q.text.empty() &&
+                              std::all_of(q.answers.begin(), q.answers.end(),
+                                          [](const std::string& a) { return !a.empty(); });
+        if (complete) questions.push_back(q);
+    }
+    return questions;
+}
+
+// Returns the built-in question pack for a language.
+inline std::vector<Question> LoadQuestionBank(Lang lang) {
+    switch (lang) {
+        case Lang::Uk: return ParsePack(QUESTIONS_UK);
+        case Lang::En: return ParsePack(QUESTIONS_EN);
+        default:       return ParsePack(QUESTIONS_RU);
+    }
+}
+
+// Shuffles the answers of a question and recomputes the index of the correct one.
+// Question& is a "reference": the function changes the question itself, not a copy.
 inline void ShuffleAnswers(Question& q, std::mt19937& rng) {
     std::array<int, 4> order = {0, 1, 2, 3};
     std::shuffle(order.begin(), order.end(), rng);
@@ -88,26 +105,59 @@ inline void ShuffleAnswers(Question& q, std::mt19937& rng) {
     std::array<std::string, 4> shuffled;
     int newCorrect = 0;
     for (int i = 0; i < 4; ++i) {
-        shuffled[i] = q.answers[order[i]];
-        if (order[i] == q.correct) {
-            newCorrect = i;  // правильный ответ переехал на позицию i
+        shuffled[static_cast<std::size_t>(i)] = q.answers[static_cast<std::size_t>(order[static_cast<std::size_t>(i)])];
+        if (order[static_cast<std::size_t>(i)] == q.correct) {
+            newCorrect = i;  // the correct answer moved to position i
         }
     }
     q.answers = shuffled;
     q.correct = newCorrect;
 }
 
-// Выбирает count случайных вопросов из базы и перемешивает ответы в каждом.
-// const ...& значит: "только читаем, не меняем и не копируем".
-inline std::vector<Question> PickQuestions(const std::vector<Question>& bank,
-                                           std::mt19937& rng, std::size_t count) {
-    std::vector<Question> picked = bank;  // копия, чтобы не портить исходную базу
-    std::shuffle(picked.begin(), picked.end(), rng);
-    if (picked.size() > count) {
-        picked.resize(count);
+// A deck of questions for one game. Every question is used at most once per game; the
+// deck keeps one shuffled pile per difficulty.
+struct Deck {
+    std::array<std::vector<Question>, DIFFICULTY_COUNT> piles;
+};
+
+// Builds a fresh, shuffled deck from a question bank.
+inline Deck MakeDeck(const std::vector<Question>& bank, std::mt19937& rng) {
+    Deck deck;
+    for (const Question& q : bank) {
+        deck.piles[static_cast<std::size_t>(q.difficulty - 1)].push_back(q);
     }
-    for (Question& q : picked) {  // цикл "для каждого вопроса q"
-        ShuffleAnswers(q, rng);
+    for (std::vector<Question>& pile : deck.piles) {
+        std::shuffle(pile.begin(), pile.end(), rng);
     }
-    return picked;
+    return deck;
+}
+
+// The difficulty (0..2) that suits a player with the given streak of correct answers:
+// the longer the streak, the harder the questions.
+inline std::size_t WantedPile(int streak) {
+    if (streak < 8) return 0;
+    if (streak < 20) return 1;
+    return 2;
+}
+
+// Takes the next question for the given streak out of the deck and shuffles its answers.
+// If the wanted difficulty is used up, it falls back to harder piles first, then easier
+// ones. Returns false when the deck is empty (the player has seen every question).
+inline bool DrawFromDeck(Deck& deck, int streak, std::mt19937& rng, Question& out) {
+    const std::size_t wanted = WantedPile(streak);
+    // Search order: wanted, harder ones, then easier ones.
+    std::array<std::size_t, DIFFICULTY_COUNT> order{};
+    std::size_t n = 0;
+    for (std::size_t i = wanted; i < DIFFICULTY_COUNT; ++i) order[n++] = i;
+    for (std::size_t i = wanted; i > 0; --i) order[n++] = i - 1;
+
+    for (std::size_t pileIndex : order) {
+        std::vector<Question>& pile = deck.piles[pileIndex];
+        if (pile.empty()) continue;
+        out = pile.back();
+        pile.pop_back();
+        ShuffleAnswers(out, rng);
+        return true;
+    }
+    return false;
 }

@@ -1,5 +1,4 @@
-# IMPORTANT: the API key and personal progress must never end up in the repository.
-api_key.txt
+# Personal progress must not end up in the repository.
 save.txt
 
 # Build output
@@ -10,9 +9,6 @@ trivia.exe
 *.exe
 *.dll
 build/
-
-# Optional font placed next to the game locally
-font.ttf
 
 # Editors and OS files
 .vscode/
